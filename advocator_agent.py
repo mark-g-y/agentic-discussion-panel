@@ -11,13 +11,15 @@ class FormulateArgumentNode:
         self.formulate_argument_prompt = """
 		You are discussing the topic "{topic}" and you are arguing with the following stance: "{stance}".
 
-		You will argue your position using 3 ways: 1) proposing points for why your stance is correct; 2) refuting opponent arguments; and 3) reconstructing your own arguments in situations where your opponent as refused them.
+		You will argue your position using 4 ways: 1) Proposing a solution to the topic based on your stance; 2) proposing points for why your solution is correct; 3) refuting opponent arguments; and 4) reconstructing your own arguments in situations where your opponent as refused them.
 
 		If your opponent hasn't made any arguments or if they haven't refused your arguments (e.g. if this is the start of the debate), you do not need to refute or reconstruct.
 
 		You may achieve refutation and reconstruction by either 1) disproving what your opponent said; 2) arguing why what your opponent said is inconsequential given other arguments; or 3) proposing workarounds to what your opponent said.
 
-		Use logic, facts, or examples in all your arguments. 
+		Use logic, facts, or examples in all your arguments.
+
+		Most importantly - you are trying to reach consensus with the other groups members. You may compromise as needed.
 		""".format(topic=topic, stance=stance)
 
     def __call__(self, inputs: dict):

@@ -19,9 +19,9 @@ def main():
     topic = "What should I get for dinner?"
 
     advocates = {
-        "advocate1": create_advocator_agent(llm, "advocate1", topic, "Get takeout"),
-        "advocate2": create_advocator_agent(llm, "advocate2", topic, "Cook something"),
-        "advocate3": create_advocator_agent(llm, "advocate3", topic, "Go out to a fancy restaurant")
+        "advocate1": create_advocator_agent(llm, "advocate1", topic, "Get something fast and easy"),
+        "advocate2": create_advocator_agent(llm, "advocate2", topic, "Get something healthy"),
+        "advocate3": create_advocator_agent(llm, "advocate3", topic, "Get something fancy")
     }
 
     for advocate_id, advocate in advocates.items():

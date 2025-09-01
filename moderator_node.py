@@ -27,8 +27,8 @@ class ModeratorNode:
 		Your job is to do the following things:
 
 		1) Decide when the debate is ended. The debate should be ended if any of the conditions are met:
-			a) There are no longer any new meaningful analysis being advanced, i.e. the debate should still continue if the different advocators are still presenting new analysis or facts, but the debate should end if the analysis becomes either a repeat of existing points or if it's no longer meaningfully advancing the conversation.
-			b) Each advocator has spoken at least 3 times. Note this means you should end the debate if each debater has spoken at least 3 times, even if new meaningful analysis is being introduced.
+			a) Consensus has been reached amongst the advocators.
+			b) Each advocator has spoken at least 3 times. Note this means you should end the debate if each debater has spoken at least 3 times, even if no consensus has been reached.
 
 		2) Decide on who the next advocate to speak should be. The next speaker should never be the same as the previous speaker. The list of speaker IDs are {advocate_ids}. You should make sure everyone gets a turn to talk. You should also allow speakers to continue their conversation with each other if they are having an interesting conversation thread. But you should balance this with getting other speakers and their perspectives.
 
