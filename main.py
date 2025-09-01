@@ -45,7 +45,7 @@ def main():
     num_times_advocate_spoken = {
         advocate_id: 0 for advocate_id in advocates.keys()}
 
-    for chunk in graph.stream(input={"messages": [{"role": "user", "content": "Help me resolve this topic."}], "num_times_advocate_spoken": num_times_advocate_spoken}, config={"recursion_limit": 100}):
+    for chunk in graph.stream(input={"messages": [{"role": "user", "content": "Help me resolve this topic: {topic}.".format(topic=topic)}], "num_times_advocate_spoken": num_times_advocate_spoken}, config={"recursion_limit": 100}):
         for node, state in chunk.items():
             if node == "moderator":
                 print(node, state)
