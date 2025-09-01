@@ -7,21 +7,21 @@ from state import State
 
 
 class ModeratorNode:
-	def __init__(self, llm, topic: str, advocate_ids: List[int]):
-		self.llm = llm
-		self.topic = topic
-		self.advocate_ids = advocate_ids
+    def __init__(self, llm, topic: str, advocate_ids: List[int]):
+        self.llm = llm
+        self.topic = topic
+        self.advocate_ids = advocate_ids
 
-	def __call__(self, inputs: dict):
-		messages = inputs.get("messages", [])
-		num_times_advocate_spoken = inputs.get("num_times_advocate_spoken", {})
+    def __call__(self, inputs: dict):
+        messages = inputs.get("messages", [])
+        num_times_advocate_spoken = inputs.get("num_times_advocate_spoken", {})
 
-		advocate_spoken_times = ""
-		for advocate_id, times_spoken in num_times_advocate_spoken.items():
-			advocate_spoken_times += advocate_id + \
-				": " + str(times_spoken) + "\n"
+        advocate_spoken_times = ""
+        for advocate_id, times_spoken in num_times_advocate_spoken.items():
+            advocate_spoken_times += advocate_id + \
+                ": " + str(times_spoken) + "\n"
 
-		moderator_prompt = """
+        moderator_prompt = """
 		You are a moderator on the topic {topic}.
 
 		Your job is to do the following things:
@@ -40,20 +40,20 @@ class ModeratorNode:
 			reasoning: A brief explanation of why you chose the above next speaker or to end the debate.
 		""".format(topic=self.topic, advocate_ids=", ".join(self.advocate_ids), advocate_spoken_times=advocate_spoken_times)
 
-		result = self.llm.invoke(
-			messages + [HumanMessage(role="system", content=moderator_prompt, name="moderator")])
-		result = json.loads(result.content.strip("```json").strip("```"))
-		print(result.get("reasoning"))
+        result = self.llm.invoke(
+            messages + [HumanMessage(role="system", content=moderator_prompt, name="moderator")])
+        result = json.loads(result.content.strip("```json").strip("```"))
+        print(result.get("reasoning"))
 
-		return {"moderator_route": result.get("next_speaker")}
+        return {"moderator_route": result.get("next_speaker")}
 
 
 def moderator_route_tool(state: State):
-	moderator_route = state.get("moderator_route")
-	if not moderator_route:
-		raise ValueError("Oh no")
-	print("Routing to:", moderator_route)
-	if moderator_route.lower() == 'judge':
-		return "judge"
-	else:
-		return moderator_route
+    moderator_route = state.get("moderator_route")
+    if not moderator_route:
+        raise ValueError("Oh no")
+    print("Routing to:", moderator_route)
+    if moderator_route.lower() == 'judge':
+        return "judge"
+    else:
+        return moderator_route

@@ -32,7 +32,7 @@ def main():
 
     graph_builder.add_edge(START, "moderator")
     graph_builder.add_conditional_edges("moderator", moderator_route_tool, {
-                                        advocate_id: advocate_id for advocate_id in advocates.keys()} | {"judge": "judge"})
+        advocate_id: advocate_id for advocate_id in advocates.keys()} | {"judge": "judge"})
     for advocate_id in advocates.keys():
         graph_builder.add_edge(advocate_id, "moderator")
     graph_builder.add_edge("judge", END)
