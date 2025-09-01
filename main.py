@@ -2,6 +2,7 @@ import os
 
 from langgraph.graph import StateGraph, START, END
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_tavily import TavilySearch
 
 from advocator_agent import create_advocator_agent
 from judge_node import JudgeNode
@@ -18,10 +19,12 @@ def main():
 
     topic = "What should I get for dinner?"
 
+    search_tool = TavilySearch(
+        max_results=5, topic="general", api_key=os.getenv("TAVILY_API_KEY"))
     advocates = {
-        "advocate1": create_advocator_agent(llm, "advocate1", topic, "Get takeout"),
-        "advocate2": create_advocator_agent(llm, "advocate2", topic, "Cook something"),
-        "advocate3": create_advocator_agent(llm, "advocate3", topic, "Go out to a fancy restaurant")
+        "advocate1": create_advocator_agent(llm, search_tool, "advocate1", topic, "Get takeout"),
+        "advocate2": create_advocator_agent(llm, search_tool, "advocate2", topic, "Cook something"),
+        "advocate3": create_advocator_agent(llm, search_tool, "advocate3", topic, "Go out to a fancy restaurant")
     }
 
     for advocate_id, advocate in advocates.items():
@@ -42,7 +45,7 @@ def main():
     num_times_advocate_spoken = {
         advocate_id: 0 for advocate_id in advocates.keys()}
 
-    for chunk in graph.stream(input={"messages": [], "num_times_advocate_spoken": num_times_advocate_spoken}, config={"recursion_limit": 100}):
+    for chunk in graph.stream(input={"messages": [{"role": "user", "content": "Help me resolve this topic."}], "num_times_advocate_spoken": num_times_advocate_spoken}, config={"recursion_limit": 100}):
         for node, state in chunk.items():
             if node == "moderator":
                 print(node, state)
