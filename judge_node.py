@@ -1,10 +1,11 @@
 from abc import ABC, abstractmethod
 
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 
 
 class JudgeNode(ABC):
-    def __init__(self, llm, topic: str):
+    def __init__(self, llm: BaseChatModel, topic: str):
         self.llm = llm
         self.topic = topic
 
@@ -16,12 +17,12 @@ class JudgeNode(ABC):
         return {"judges_decision": result.content}
 
     @abstractmethod
-    def get_prompt(self):
+    def get_prompt(self) -> str:
         pass
 
 
 class ConsensusJudgeNode(JudgeNode):
-    def get_prompt(self):
+    def get_prompt(self) -> str:
         return """
 			You are a judge on the debated topic {topic}.
 			
@@ -32,7 +33,7 @@ class ConsensusJudgeNode(JudgeNode):
 
 
 class PersuadeJudgeNode(JudgeNode):
-    def get_prompt(self):
+    def get_prompt(self) -> str:
         return """
 			You are a judge on the debated topic {topic}.
 			

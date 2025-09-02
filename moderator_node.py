@@ -1,14 +1,15 @@
 from abc import ABC, abstractmethod
 import json
-from typing import List
+from typing import Dict, List
 
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 
 from state import State
 
 
 class ModeratorNode(ABC):
-    def __init__(self, llm, topic: str, advocate_ids: List[int]):
+    def __init__(self, llm: BaseChatModel, topic: str, advocate_ids: List[int]):
         self.llm = llm
         self.topic = topic
         self.advocate_ids = advocate_ids
@@ -25,12 +26,12 @@ class ModeratorNode(ABC):
         return {"moderator_route": result.get("next_speaker")}
 
     @abstractmethod
-    def get_prompt(self, num_times_advocate_spoken):
+    def get_prompt(self, num_times_advocate_spoken: Dict[str, int]) -> str:
         pass
 
 
 class ConsensusModeratorNode(ModeratorNode):
-    def get_prompt(self, num_times_advocate_spoken):
+    def get_prompt(self, num_times_advocate_spoken: Dict[str, int]) -> str:
         advocate_spoken_times = ""
         for advocate_id, times_spoken in num_times_advocate_spoken.items():
             advocate_spoken_times += advocate_id + \
@@ -57,7 +58,7 @@ class ConsensusModeratorNode(ModeratorNode):
 
 
 class PersuadeJudgeModeratorNode(ModeratorNode):
-    def get_prompt(self, num_times_advocate_spoken):
+    def get_prompt(self, num_times_advocate_spoken: Dict[str, int]) -> str:
         advocate_spoken_times = ""
         for advocate_id, times_spoken in num_times_advocate_spoken.items():
             advocate_spoken_times += advocate_id + \

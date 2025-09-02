@@ -1,14 +1,17 @@
 from abc import ABC, abstractmethod
 
 from langgraph.graph import StateGraph, START, END
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage
+from langchain_core.tools import BaseTool
 
 from state import State
 
 
 class FormulateArgumentNode(ABC):
-    def __init__(self, llm, advocator_id: str, topic: str, stance: str) -> None:
+    def __init__(self, llm: BaseChatModel, advocator_id: str, topic: str, stance: str) -> None:
         self.llm = llm
         self.advocator_id = advocator_id
         self.topic = topic
@@ -28,12 +31,12 @@ class FormulateArgumentNode(ABC):
         return {"messages": [result], "num_times_advocate_spoken": num_times_advocate_spoken}
 
     @abstractmethod
-    def get_prompt(self):
+    def get_prompt(self) -> str:
         pass
 
 
 class FormulateConsensusArgumentNode(FormulateArgumentNode):
-    def get_prompt(self):
+    def get_prompt(self) -> str:
         return """
             You are discussing the topic "{topic}" and you are arguing with the following stance: "{stance}".
 
@@ -50,7 +53,7 @@ class FormulateConsensusArgumentNode(FormulateArgumentNode):
 
 
 class FormulatePersuadeJudgeArgumentNode(FormulateArgumentNode):
-    def get_prompt(self):
+    def get_prompt(self) -> str:
         return """
             You are discussing the topic "{topic}" and you are arguing with the following stance: "{stance}".
 
@@ -66,7 +69,7 @@ class FormulatePersuadeJudgeArgumentNode(FormulateArgumentNode):
             """.format(topic=self.topic, stance=self.stance)
 
 
-def _create_advocator_agent(llm, search_tool, formulate_argument_node: FormulateArgumentNode):
+def _create_advocator_agent(llm: BaseChatModel, search_tool: BaseTool, formulate_argument_node: FormulateArgumentNode) -> CompiledStateGraph:
     graph_builder = StateGraph(State)
 
     graph_builder.add_node("formulate_argument", formulate_argument_node)
@@ -83,11 +86,11 @@ def _create_advocator_agent(llm, search_tool, formulate_argument_node: Formulate
     return graph_builder.compile()
 
 
-def create_consensus_advocator_agent(llm, search_tool, advocator_id, topic, stance):
+def create_consensus_advocator_agent(llm: BaseChatModel, search_tool: BaseTool, advocator_id: str, topic: str, stance: str) -> CompiledStateGraph:
     llm_with_tools = llm.bind_tools([search_tool])
     return _create_advocator_agent(llm, search_tool, FormulateConsensusArgumentNode(llm_with_tools, advocator_id, topic, stance))
 
 
-def create_persuade_judge_advocator_agent(llm, search_tool, advocator_id, topic, stance):
+def create_persuade_judge_advocator_agent(llm: BaseChatModel, search_tool: BaseTool, advocator_id: str, topic: str, stance: str) -> CompiledStateGraph:
     llm_with_tools = llm.bind_tools([search_tool])
     return _create_advocator_agent(llm, search_tool, FormulatePersuadeJudgeArgumentNode(llm_with_tools, advocator_id, topic, stance))
